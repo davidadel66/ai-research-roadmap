@@ -59,6 +59,19 @@ Four quarters build on each other: **LLMs → RL → World Models → Robotics &
 - **Community:** LeRobot & EleutherAI Discords; apply to MATS / AI lab fellowships around Month 9.
 - **Quarterly review:** Check what shipped, what slipped, and cut scope rather than skip the write-up.
 
+## Weekly paper picks
+
+*Picks for the 2-papers-a-week habit. These are additions, not from the PDF, which lists only its own sources per week.*
+
+### Month 1, Week 1 — Backprop and the training loop
+
+1. **[Learning representations by back-propagating errors](https://www.nature.com/articles/323533a0)** (Rumelhart, Hinton & Williams, 1986) — read after writing `Value` and `backward()`; match its output-layer and hidden-layer delta equations to your own code.
+2. **[A Neural Probabilistic Language Model](https://www.jmlr.org/papers/v3/bengio03a.html)** (Bengio et al., 2003), abstract and Sections 1–3 — read after the bigram assignment; it replaces the bigram count table with learned embeddings and a hidden layer, which is the Week 2 makemore MLP.
+
+Swap for #1 if it is too terse: **[Automatic differentiation in machine learning: a survey](https://arxiv.org/abs/1502.05767)** (Baydin et al., 2018), Sections 1–3 — why reverse mode needs one backward pass for all gradients, and why finite differences are only for checking.
+
+---
+
 ## After Month 12 (Months 13–18): Looped transformers & frontier research
 
 Recurrent-depth / looped transformers (Universal Transformers, Giannou et al., Geiping et al. NeurIPS 2025, Ouro, HRM, TRM, Mixture-of-Recursions, LoopFormer, LoopCoder-v2, Fan/Svete/Lee 2026, Inner-loop inference) + projects tying together Month 1 GPT, Q2 GRPO, robotics adaptive-depth policies, and serving latency/KV-cache benchmarks. Aim for a workshop paper by Month 15.
