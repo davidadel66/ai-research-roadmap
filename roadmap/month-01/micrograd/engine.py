@@ -86,7 +86,7 @@ class Value:
         out = Value(math.exp(self.data), _children=(self, ), _op="exp")
 
         def backward():
-            self.grad += out.data * out.grad  # d/dx e^x = e^x, which is out.data
+            self.grad += out.data * out.grad
 
         out._backward = backward
         return out

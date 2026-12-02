@@ -2,7 +2,6 @@ from graphviz import Digraph
 
 
 def trace(root):
-    """Collect every node and edge reachable from root by walking _prev."""
     nodes, edges = set(), set()
 
     def build(v):
@@ -17,7 +16,6 @@ def trace(root):
 
 
 def draw_dot(root):
-    """Draw the computation graph left to right: one box per Value, one circle per op."""
     dot = Digraph(format='svg', graph_attr={'rankdir': 'LR'})
     nodes, edges = trace(root)
     for n in nodes:
