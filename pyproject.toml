@@ -6,7 +6,9 @@ dependencies = [
     "graphviz>=0.21",
     "ipykernel>=7.4.0",
     "jupyterlab>=4.6.6",
+    "matplotlib>=3.11.2",
     "numpy>=2.5.3",
+    "scikit-learn>=1.9.1",
     "tiktoken>=0.14.0",
     "torch>=2.15.0",
 ]
