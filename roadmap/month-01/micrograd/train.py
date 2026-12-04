@@ -14,7 +14,7 @@ lr_start, lr_end = 0.1, 0.01
 
 
 def lr_at(epoch):
-    return lr_start - (lr_start - lr_end) * epoch / (epochs - 1)
+    return lr_start - (lr_start - lr_end) * epoch / (epochs - 1) # lr decay
 
 
 def train(nn_out, name):
