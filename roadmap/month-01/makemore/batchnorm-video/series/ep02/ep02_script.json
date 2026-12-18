@@ -1,0 +1,52 @@
+[
+  {
+    "id": "e00",
+    "title": "Welcome back & today's question",
+    "say": "Hi everyone, welcome back! Last episode, we opened up our untrained character-level network and caught a surprising failure at step zero. Even though we initialized every weight with ordinary random numbers around zero, the raw pre-activations exploded up to eleven and a half—slamming seventy-one percent of our neurons into tanh's flat tails and crushing their gradients by more than a hundred times. Today, we solve the mystery behind that explosion. How we choose a network's starting weights is called initialization. And by the end of this episode, we'll derive the exact scaling rule—Kaiming initialization—from first principles. [pause 1.5s]"
+  },
+  {
+    "id": "e01",
+    "title": "Taking the forward line apart",
+    "say": "Before we touch any math, let's take our hidden-layer line apart so every single dimension is crystal clear. We wrote emb dot view thirty-two comma thirty, matrix-multiplied by W1, plus b1. Notice the shapes: thirty-two by thirty times thirty by one hundred gives thirty-two by one hundred. Look closely at W1, shape thirty by one hundred. Each of the one hundred columns is one neuron's own set of thirty weights—one weight for each input number. That's a super common question: in this layout, W1 has one hundred neurons, not thirty. Also notice emb dot view thirty-two comma thirty, which you can write as emb dot view emb dot shape zero comma minus one—batch size first, and minus one tells PyTorch to infer the thirty. If you accidentally flip the order to minus one comma batch size, you get thirty by thirty-two, and PyTorch immediately throws a real error: shapes thirty by thirty-two and thirty by one hundred cannot be multiplied. Finally, plus b1 adds one bias per neuron across all thirty-two examples. [pause 1.5s]"
+  },
+  {
+    "id": "e02",
+    "title": "Quick refresher: mean, variance & standard deviation",
+    "say": "Now, why did multiplying ordinary random numbers around zero produce sums as large as eleven and a half? Let's do a quick thirty-second refresher on three words we'll lean on heavily: mean, variance, and standard deviation. Picture a handful of numbers on a number line, say minus two, zero, and plus two. Their mean is simply their center, zero. Their variance is the average squared distance from that center—here four plus zero plus four, divided by three, about two point seven. And the standard deviation is just the square root of the variance: a typical distance from the center, back in the original units. When we call torch dot randn, PyTorch draws from a standard Gaussian—that classic bell curve with mean zero and standard deviation one. Notice that roughly ninety-five percent of values land within plus or minus two standard deviations—not one hundred percent, just ninety-five. [pause 1.5s]"
+  },
+  {
+    "id": "e03",
+    "title": "Intuition: why variances add (random walk)",
+    "say": "Here's the key intuition behind our exploding sums. Each neuron computes a sum of thirty separate products—thirty independent random numbers added together. Think of a random walk on a number line: at every step, you take a random step left or right of typical size one. Sometimes steps cancel out, so after thirty steps you don't end up thirty units away. Instead, a fundamental fact of probability kicks in: when you add independent random numbers, their variances add up—not their standard deviations! One step has variance one. Thirty steps have variance thirty. Take the square root to get back to typical distance, and the spread grows like the square root of n. For thirty inputs, the square root of thirty is about five point five! Suddenly, seeing a raw sum of eleven and a half—just two standard deviations out—isn't weird at all. It's completely expected. [pause 1.5s]"
+  },
+  {
+    "id": "e04",
+    "title": "PyTorch experiment: widening histograms (n = 1, 4, 30, 100)",
+    "say": "Let's test that prediction directly in PyTorch. We'll sum n random products across ten thousand trials for n equals one, four, thirty, and one hundred—and measure the empirical standard deviation. Before we run n equals one hundred, make a quick guess: if the spread grows like the square root of n, what should the standard deviation be for a hundred terms? [pause 2s] Let's run it. [pause 1.5s] For n equals one, standard deviation zero point nine nine. For four, two point zero four. For thirty, five point three nine. And for one hundred, nine point nine one—right on the square root of one hundred, ten! Watch the actual histogram of those sums as n grows from one, to four, to thirty, to one hundred. The mean stays pinned at zero, because positive and negative weights are symmetric, while the bell curve stretches wider and wider—blowing straight past tanh's safe zone of minus two to plus two. [pause 1.5s]"
+  },
+  {
+    "id": "e05",
+    "title": "The 1 / sqrt(fan_in) fix",
+    "say": "Once you see why the spread grew, the fix is almost staring at us. How many inputs feed into a single neuron has a classic name from digital electronics: fan-in—because when you draw the wires entering a logic gate or a neuron, they spread out like a fan. In our first layer, fan-in is thirty. Since summing thirty terms stretched the spread by the square root of thirty, let's simply divide every weight in W1 by the square root of thirty! Let's run that single change on the exact same batch from episode one. [pause 1.5s] Look at the numbers drop! The pre-activation standard deviation falls from six point three down to one point four six—and if we start the biases near zero, right down to one point one four. Saturated neurons plummet from two thousand two hundred and seventy-four—seventy-one percent—all the way down to four hundred and eighty-three, just fifteen percent! One square root, massive difference. [pause 1.5s]"
+  },
+  {
+    "id": "e06",
+    "title": "Stacking 5 layers: why 1 / sqrt(fan_in) shrinks",
+    "say": "So are we done? Just divide every layer's weights by the square root of its fan-in and call it a day? Let's test that on a deeper network—a clean five-layer stack of one hundred neurons per layer, each followed by tanh, initialized with one over the square root of one hundred. Watch what happens to the activation histograms from layer one through layer five. [pause 1.5s] Look at the standard deviation shrinking at every single layer: zero point six three, zero point four nine, zero point four one, zero point three six, down to zero point three three! If we stacked twenty layers, the signal would quietly shrivel to zero. Why did that happen? Dividing by the square root of fan-in preserved the spread through the matrix multiply—but then tanh stepped in and squeezed the tails inward at every single layer! [pause 1.5s]"
+  },
+  {
+    "id": "e07",
+    "title": "The gain dial: 0.5, 1.0, 5/3, and 3.0",
+    "say": "To fight back against tanh's squeeze, we multiply the weights by a scaling factor called the gain. Let's sweep the gain across four real settings on our five-layer stack and watch all five histograms respond. At gain zero point five, the spread gets cut in half at every layer—layer five collapses into a thin spike at zero with standard deviation zero point zero three. At gain one, we just saw it slowly shrink layer by layer. Now dial the gain up to five thirds—about one point six seven. Look at that! Every single layer from layer one to layer five holds steady right around standard deviation zero point six six, with healthy low saturation. And if we push too far, up to gain three, everything explodes outward into red saturated horns—over forty percent saturated in every single layer! Gain five thirds is the Goldilocks sweet spot for tanh. [pause 1.5s]"
+  },
+  {
+    "id": "e08",
+    "title": "Kaiming initialization: the rule & origin story",
+    "say": "Let's state the complete rule clearly, twice, because it's super easy to flip the two pieces. We set each weight's standard deviation to gain divided by the square root of fan-in. Divide by the square root of fan-in to undo the adding up of inputs; multiply by the gain to undo tanh's squeeze. Two opposite jobs. And where does five thirds come from? Ask PyTorch directly with torch dot n n dot init dot calculate gain of tanh, and it returns one point six six six seven. To be completely honest, five thirds is an empirically recommended value, not a closed-form theorem—notice how close it sits to one over the standard deviation of tanh of standard Gaussian noise, which is one point five nine. And this whole trick has a famous name. The divide-by-square-root idea goes back to Yann LeCun and colleagues in nineteen ninety-eight. Then in twenty fifteen, Kaiming He and his team at Microsoft Research worked out the exact gain scaling for ReLU networks, unlocking dramatically deeper architectures—so today PyTorch calls this family Kaiming initialization. [pause 1.5s]"
+  },
+  {
+    "id": "e09",
+    "title": "Recap & Episode 3 bridge",
+    "say": "So look at how cleanly everything connects. Adding up fan-in random terms makes variance add, growing the spread by the square root of fan-in. Tanh then squeezes that spread inward at every layer. Putting both together gives Kaiming initialization: multiply by the gain, divide by the square root of fan-in, keeping all five layers balanced right at step zero. [pause 1.5s] Pause and try this yourself in the notebook: predict the standard deviation of a sum of four hundred random products, then check it in PyTorch. Which brings us to a crucial limitation. Careful initialization only sets step zero! What happens once gradient descent starts updating the weights and the layers begin to drift? In episode three, we watch a well-initialized network drift during training—and build the layer that actively fixes the spread on every single batch: Batch Normalization, from scratch. See you there. [pause 1.5s]"
+  }
+]

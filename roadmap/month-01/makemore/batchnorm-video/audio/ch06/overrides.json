@@ -1,0 +1,14 @@
+{
+  "_doc": "Chapter 6 spoken-text overrides, applied by tools/ch06_audio.py (lexicon.json is still applied on top). 'text' = the storyboard narration the override was written for (a mismatch marks it stale); 'spoken' = what is fed to tts.synthesize.",
+  "b07": {
+    "text": "Your notebook uses this on purpose: the last batch norm's gamma starts at zero point one, keeping the logits small and the softmax nearly uniform.",
+    "spoken": "Your notebook uses this on purpose: the last batch norm's gamma starts at zero point one, keeping the logits, small, and the softmax nearly uniform.",
+    "note": "Without commas the final /s/ of 'logits' and the /s/ of 'small' merge, so whisper hears 'keeping the logit small' (WER 3.8%, key term lost). Tried: inline IPA same/long final s (lˈɑʤɪtsː -> heard 'logits a small'), secondary stress, 'lojitts', lengthened onset s (sːmˈɔl, ssmˈɔl), misaki stress markup [small](+2): all still 'logit'. Glottal onset /ʔsmˈɔl/ is rewritten by misaki to /tsmˈɔl/ (audible t-burst), rejected. 'logits, small,' gives a 0.07 s micro-break after logits, keeps the 0.34 s phrase break before 'and', and whisper hears the exact sentence (WER 0)."
+  },
+  "b01": {
+    "text": "But wait: we just forced every neuron to mean zero and spread one. What if one works better out in the tails, or off to one side?",
+    "spoken": "But wait: we just forced every neuron to mean zero and spread one. What if one works better out in the tails, or off to one side?",
+    "speed": 0.85,
+    "note": "Same words, slower: at the default 0.92 the opening question ran at 203 wpm / 4.0 syl/s, the fastest beat in the chapter (review 2026-12-16). 0.85 brings it to the other beats pace."
+  }
+}

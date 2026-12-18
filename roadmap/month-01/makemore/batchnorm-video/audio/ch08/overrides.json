@@ -1,0 +1,8 @@
+{
+ "_doc": "Chapter-local TTS overrides for ch08. 'spoken' is sent to Kokoro verbatim (lexicon.json is NOT re-applied, so it already contains the lexicon's respellings, e.g. 'batch mates'). Word timestamps are mapped back onto the storyboard narration. Used by audio/ch08/make_ch08_audio.py.",
+ "b02": {
+  "spoken": "Remember the context from the very start? The letters A, B, E, from Isabella, which should predict L . Keep that example, but swap out its thirty-one batch mates.",
+  "why": "misaki's G2P tokenises 'L.' as an abbreviation and swallows the period, so 'predict L. Keep that example' ran on with a 0.05 s gap (whisper: 'predict L keep that example'). 'L .' keeps the token 'L' and restores a real sentence end (0.61 s pause) while keeping the question rise on 'start?' (+7.7 semitones). Rejected: 'ell.' (weakened the question to 'start, the'), '[L](/ˈɛl/).' (merged back into 'L.'), newline chunk splits (1.0 s gaps).",
+  "attempts": ["ell.", "L .", "L .\\n (chunk split after L)", "?\\n and L .\\n (two chunk splits)"]
+ }
+}

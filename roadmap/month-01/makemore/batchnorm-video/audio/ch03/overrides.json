@@ -1,0 +1,14 @@
+{
+ "_doc": "Chapter 3 respellings (read by tools/ch03_narration.py; tts.py, lexicon.json and storyboard.json are not edited). 'spoken' replaces the narration for Kokoro; the lexicon is still applied outside [word](/phonemes/) segments, which keep the original word in the manifest timestamps.",
+ "b01": {
+  "spoken": "So how do you land every layer in that zone? The classic fix is [Kaiming](/kˈI mˈɪŋ/) init: scale each weight matrix by a gain over the square root of fan in.",
+  "why": "With the lexicon form (kye-ming -> kˈImˈɪŋ, one word) unprompted whisper heard 'chiming in it' (Kaiming and init both lost, WER 9.7%). Splitting the name into two stressed syllables (kˈI mˈɪŋ, as in 'Kai Ming') gives 'init' a clean onset; unprompted whisper then hears 'chi-ming init' ('chi' = the Greek letter, said /kaɪ/). The prompted transcript is exact for every variant.",
+  "heard": "final take: prompted 'The classic fix is Kaiming init' (WER 0%), unprompted 'chi-ming init' (WER 3.2%)",
+  "tried": [
+   "Kye Ming init (plain respelling): unprompted 'chi-ming init', but the word list loses the 'Kaiming' token",
+   "[Kaiming](/kˈIˌmɪŋ/): heard 'Kaiyaming' even with the prompt (rejected)",
+   "[Kaiming](/kʰˈImˌɪŋ/) [init](/ˌɪnˈɪt/): heard 'chiiming' with the prompt, 'chiming in it' without (rejected)",
+   "Kai Ming init: same phonemes and result as 'Kye Ming'"
+  ]
+ }
+}

@@ -1,0 +1,134 @@
+{
+  "note": "Episode 1, idea 1, beats b13-b19: the part right after the pilot. Unchanged from pilot revision 2 (moved out in revision 3 so the pilot fits 4.5-6 min with one new concept). Start times continue from the pilot: b13 starts at 5:41. The code and outputs were copied from the revision-2 run of pilot.ipynb (cells 10-12 then: diff, the tanh plot saved as figures/tanh-plot.png, and hpreact[0, :8]). Those cells are not in the pilot notebook now; the full episode notebook must add them back after cell 9, re-run, and re-check every output with script_tool.py before this part is rendered. Not gated yet.",
+  "beats": [
+    {
+      "id": "b13",
+      "mode": "notebook",
+      "cells": [
+        10
+      ],
+      "say": "Let's measure the steps. Diff gives the gap from each number to the next. [pause 1s] Five numbers, so four gaps. [pause 1s] Let's run it. [pause 2s] From one to two, the output climbs about zero point two. [pause 1s] From four to five, the same push barely moves it: less than one thousandth. [pause 2s]",
+      "type": "torch.tanh(sums).diff()",
+      "output": "tensor([0.2024, 0.0310, 0.0043, 0.0006])",
+      "show": "Type 'torch.tanh(sums).diff()' on 'Diff gives the gap'. Run on 'Let's run it'. Highlight '0.2024' on 'from one to two', with a thin INK bracket to its pair in the output above (0.7616 to 0.9640). The highlight slides silently over '0.0310' and '0.0043', then lands on '0.0006' on 'four to five', bracketed to 0.9993 and 0.9999.",
+      "introduces": [],
+      "uses": [
+        "tanh",
+        "tensor"
+      ],
+      "seconds": 28.7
+    },
+    {
+      "id": "b14",
+      "mode": "notebook",
+      "cells": [
+        11
+      ],
+      "say": "Let's draw it. [pause 1s] Two hundred inputs, from minus six to six. Tanh of each, as a curve. [pause 1s] And our five sums on top, as dots. [pause 1s] Let's run it. [pause 2s] In the middle, the curve is steep. Past about two, either way, it's almost flat. [pause 2s]",
+      "type": "xs = torch.linspace(-6, 6, 200)\nplt.plot(xs, torch.tanh(xs))\nplt.plot(sums, torch.tanh(sums), 'o')\nplt.show()",
+      "output": "",
+      "output_image": "figures/tanh-plot.png",
+      "show": "Type one line per phrase: line 1 on 'Two hundred inputs', line 2 on 'as a curve', line 3 on 'as dots', line 4 ('plt.show()') before 'Let's run it'. Run. The matplotlib figure appears (real output: figures/tanh-plot.png): INK tanh curve on the dark theme, the five sums as ACT dots from the style's colour cycle. On 'steep', a soft HILITE glow on the middle of the curve; on 'almost flat', the glow moves to both tails.",
+      "introduces": [],
+      "uses": [
+        "tanh",
+        "python"
+      ],
+      "seconds": 26.8
+    },
+    {
+      "id": "b15",
+      "mode": "graphic",
+      "cells": [
+        9,
+        10
+      ],
+      "say": "[pause 3s] Out here, the output is stuck near one, or minus one. Pushing the sum further changes almost nothing. [pause 2s] We say the neuron is saturated. [pause 2s] Like a soaked sponge: pour on more water, and no more goes in. [pause 2s] Where the flat part starts is our choice. More on that later. [pause 1s]",
+      "type": "",
+      "output": "",
+      "show": "The graphic grows out of the figure: common.TanhPlot(x_max=6, show_zones=False) fades in exactly over the matplotlib axes, same INK curve, and the notebook fades out. The five ACT dots from cell 9 sit at (1, 0.7616), (2, 0.9640), (3, 0.9951), (4, 0.9993), (5, 0.9999). During the opening 3 s of silence: an input marker slides 1 to 2 and a vertical ACT bar on the right grows by the real gap '+0.2024'; then it slides 4 to 5 and the bar grows by '+0.0006', barely visible (gaps from cell 10). On 'stuck near one, or minus one', both tails glow. On 'saturated', the two flat regions (|x| > 2.09, the edge from precomputed/tanh_saturation_table.json) fill DANGER at 25% opacity, with the single label 'saturated' in DANGER. The dots at 3, 4 and 5 are inside the bands and turn DANGER; the dot at 2 (output 0.9640) sits just short of the edge and stays ACT. On 'our choice', a thin dashed INK line flickers at the band edge for about 2 s. No number for the threshold yet.",
+      "introduces": [
+        {
+          "id": "saturation",
+          "kind": "new"
+        }
+      ],
+      "uses": [
+        "tanh",
+        "neuron"
+      ],
+      "seconds": 32.6
+    },
+    {
+      "id": "b16",
+      "mode": "notebook",
+      "cells": [],
+      "say": "Now, back to our network. [pause 1s] Its setup line does what our tiny neuron did. [pause 1s] Times W1 is the weighted sum, for a hundred neurons at once. [pause 1s] Plus b1 adds their biases. [pause 1s] So h pre act holds the sums, before tanh. [pause 2s]",
+      "type": "",
+      "output": "",
+      "show": "Section title '## Back to our network'. The notebook scrolls up to the dimmed setup cell 4, which brightens. Highlights in the schematic's colours: on 'weighted sum', '@ W1' flashes WEIGHT; on 'biases', '+ b1' flashes WEIGHT; on 'h pre act', 'hpreact' flashes ACT; on 'before tanh', the next line 'h = torch.tanh(hpreact)' flashes INK. Then scroll back down to an empty cell. No typing.",
+      "introduces": [],
+      "uses": [
+        "neuron",
+        "tanh",
+        "matmul"
+      ],
+      "seconds": 24.5
+    },
+    {
+      "id": "b17",
+      "mode": "notebook",
+      "cells": [
+        12
+      ],
+      "say": "Same example, same eight neurons. [pause 1s] Those outputs were stuck. So, big sums, or small ones? [pause 3s] Let's run it. [pause 2s] Eleven and a half. Six. Minus four point nine. [pause 2s] All but one are past two, one way or the other. The odd one out is zero point two three. [pause 2s]",
+      "type": "hpreact[0, :8]",
+      "output": "tensor([11.5260,  0.2273, -2.3915,  6.0882,  2.4129,  5.0073, -4.7169, -4.8658])",
+      "show": "Type 'hpreact[0, :8]' on 'Same example, same eight neurons'. Hold during the 3 s pause; run on 'Let's run it'. Highlight '11.5260', '6.0882' and '-4.8658' as they are read. On 'odd one out', box '0.2273' in ACT, and the earlier output '0.2235' (from 'h[0, :8]', visible above) gets a matching box.",
+      "introduces": [],
+      "uses": [
+        "saturation",
+        "tanh",
+        "neuron",
+        "indexing"
+      ],
+      "seconds": 31.7
+    },
+    {
+      "id": "b18",
+      "mode": "graphic",
+      "cells": [
+        5,
+        12
+      ],
+      "say": "Here they are on the curve. [pause 3s] On this example, seven of these eight neurons are saturated. One is still on the steep part. [pause 2s]",
+      "type": "",
+      "output": "",
+      "show": "Cut to the TanhPlot again, DANGER bands on. During the 3 s pause the eight real sums from cell 12 drop onto the curve one at a time as dots, each landing at its tanh output from cell 5. Seven land in the DANGER bands and turn DANGER. Two sums are off the right edge, 11.526 and 6.088: both dots are clamped at x = 6 with small arrows and the labels '11.5' and '6.1'. The dot at 0.2273 stays ACT in the steep middle. Small DIM caption: 'example 0, neurons 0-7'.",
+      "introduces": [],
+      "uses": [
+        "saturation",
+        "tanh",
+        "neuron"
+      ],
+      "seconds": 15.6
+    },
+    {
+      "id": "b19",
+      "mode": "graphic",
+      "cells": [],
+      "say": "So, tanh squashes every sum into minus one to one. [pause 1s] A sum far from zero, either way, gets stuck near one or minus one. [pause 2s] That answers our first question. [pause 1s] Now the second: is that bad? A saturated neuron still gives us a number. [pause 1s] To find out, we need to see how a neuron learns. That's next. [pause 2s]",
+      "type": "",
+      "output": "",
+      "show": "Stay on the eight-dot TanhPlot from b18. On 'is that bad?', the seven DANGER dots pulse once. On 'how a neuron learns', fade the graphic back to the notebook with an empty new cell, ready for the next part of the episode.",
+      "introduces": [],
+      "uses": [
+        "saturation",
+        "tanh",
+        "neuron",
+        "gradient_idea"
+      ],
+      "seconds": 32.8
+    }
+  ]
+}

@@ -1,0 +1,47 @@
+[
+  {
+    "id": "e00",
+    "title": "Welcome back & why init drifts during training",
+    "say": "Hi everyone, welcome back! Last episode, we derived Kaiming initialization: divide by the square root of fan-in, multiply by the gain five thirds, and all five layers start balanced at step zero. That solves initialization—but it raises an immediate question: does a good initialization stay good once training actually begins? Let's train our well-initialized five-layer network for two thousand steps and watch layer four's saturation. [pause 1.5s] Even with Kaiming init, saturation climbs from six percent up to nearly sixteen percent as gradient descent updates the weights—meaning more and more neurons drift back into the flat tails and stop learning. That leads to a bold, almost brute-force idea: what if instead of hoping the spread stays nice, we actively measure each neuron's mean and spread on every single minibatch, and reset it right inside the network? Today, we build Batch Normalization completely from scratch. [pause 1.5s]"
+  },
+  {
+    "id": "e01",
+    "title": "Standardizing (z-score) & a crucial myth",
+    "say": "Let's start with the core operation: standardizing a set of numbers—what statistics calls the z-score. Given any list of numbers, you subtract their mean so they're centered at zero, and divide by their standard deviation so their typical spread is one. Now let's clear up a super common misconception right away. Look at these five skewed numbers: one, one point two, one point five, two, and a huge outlier at nine point three. Their mean is three, and their standard deviation is three point one seven. Subtract three and divide by three point one seven, and we get minus zero point six three up to plus one point nine nine. Notice two things! First, the original mean stays three—it's the new standardized output x hat that has mean zero and standard deviation one. Second, standardizing shifts and rescales, but it never changes the shape! A skewed distribution stays skewed—it does not magically turn into a Gaussian bell curve. [pause 1.5s]"
+  },
+  {
+    "id": "e02",
+    "title": "Standardizing across the batch & broadcasting",
+    "say": "Now let's apply that exact shift-and-squeeze across our real hidden layer. Remember h pre act has shape thirty-two by one hundred: thirty-two examples down the rows, one hundred neurons across the columns. We want each neuron—each column—to have mean zero and standard deviation one across the thirty-two examples in the minibatch. In PyTorch, we take the mean along dimension zero—down each column—with keepdim equals True. That gives shape one by one hundred: one mean per neuron. Same for the variance: shape one by one hundred. When we subtract that one-by-one-hundred row from the thirty-two-by-one-hundred matrix, PyTorch automatically stretches the single row down across all thirty-two examples. That automatic stretching is called broadcasting—it's the exact same thing plus b1 did last episode! Run that on our raw, wildly saturated layer from episode one. [pause 1.5s] Saturation plummets from seventy-one percent all the way down to two point one percent—only sixty-seven saturated slots out of three thousand two hundred! [pause 1.5s]"
+  },
+  {
+    "id": "e03",
+    "title": "Breaking it on purpose: zero variance & epsilon",
+    "say": "Before we celebrate, let's try to break our own formula—always test edge cases! Suppose a neuron outputs the exact same constant number on all thirty-two examples, say two point zero every time. What is its standard deviation? Zero! And what happens when you divide by zero in PyTorch? Let's run it. [pause 1.5s] Not a number—n a n—which instantly poisons the entire network! The fix is simple and standard: add a tiny positive constant called epsilon—one times ten to the minus five—inside the square root before dividing. Whenever the variance is normal, adding one hundred-thousandth barely changes anything. And if the variance ever hits zero, epsilon saves us from dividing by zero and cleanly outputs zero point zero. [pause 1.5s]"
+  },
+  {
+    "id": "e04",
+    "title": "Gamma and beta: giving freedom back",
+    "say": "Now pause and think like a researcher. We just forced every single neuron's pre-activations to have mean zero and standard deviation one on every batch. Wait—is that too rigid? What if a particular neuron actually learns better if its outputs are slightly wider, or shifted off-center? To give the network back its full expressive power, we add two tiny learnable parameters per neuron: gamma, a stretch factor initialized to one, and beta, a shift offset initialized to zero. Output y equals gamma times x hat plus beta. Here's a quick mnemonic: gamma is the green stretch dial, and beta is the violet shift slider. At step zero, gamma is one and beta is zero, so x hat passes straight through cleanly. And if the network ever wants its original unnormalized numbers back, it can just learn gamma equal to the standard deviation and beta equal to the mean—let's verify in PyTorch: max difference is one point nine times ten to the minus six, torch dot allclose is True! So this layer never takes anything away. [pause 1.5s]"
+  },
+  {
+    "id": "e05",
+    "title": "Naming Batch Normalization & its origin story",
+    "say": "And that complete two-step transform—standardize across the batch with epsilon, then scale by gamma and shift by beta—has a famous name. In twenty fifteen, Sergey Ioffe and Christian Szegedy at Google were struggling to train very deep neural networks without activations drifting out of control. They inserted this exact differentiable normalization step right between each linear layer and its nonlinearity, and called it Batch Normalization. Notice it really is a layer of its own, sitting between the matrix multiply and tanh, with its own learnable parameters gamma and beta. And because every step is differentiable, gradients flow backward not only through gamma and beta, but also right through the batch mean and variance. [pause 1.5s]"
+  },
+  {
+    "id": "e06",
+    "title": "Why the linear bias disappears",
+    "say": "Here's a subtle detail you'll see in every real codebase: whenever a linear layer is followed directly by BatchNorm, people set bias equals False. Why? Let's test it! Take our pre-activations and add ten to every entry in every column—just like a big bias b1 would. What happens to the column mean? It shifts up by ten too! So when BatchNorm computes x minus the mean, the plus ten and minus ten cancel out completely! Max difference in x hat is six times ten to the minus seven—just float rounding. Even better, ask PyTorch's autograd for b1 dot grad: it comes back eight point seven times ten to the minus eleven—effectively zero! Meanwhile gamma and beta get clean, healthy gradients. Beta has completely taken over the bias's job, so keeping b1 is just wasted parameters. [pause 1.5s]"
+  },
+  {
+    "id": "e07",
+    "title": "Checking our from-scratch version against PyTorch",
+    "say": "One golden rule of research engineering: whenever you implement a layer from scratch, verify it number-for-number against PyTorch's official version! Let's compare our hand-written x hat against nn dot BatchNorm1d of one hundred in training mode, and print the largest gap. [pause 1.5s] Wait a minute—zero point zero five nine six! That's way too big to be floating-point noise. We just caught a real bug! Why did they disagree? Because by default, torch dot var uses Bessel's correction—dividing by n minus one, here thirty-one—whereas BatchNorm's forward pass uses the biased variance, dividing by n, thirty-two! Pass correction equals zero into torch dot var and run the check again. [pause 1.5s] Boom—the gap collapses to four point eight times ten to the minus seven, and torch dot allclose is True! Our from-scratch BatchNorm matches PyTorch's implementation bit for bit. [pause 1.5s]"
+  },
+  {
+    "id": "e08",
+    "title": "Recap & Episode 4 cliffhanger",
+    "say": "Let's recap what we just built from scratch. First, BatchNorm standardizes every neuron across the minibatch using its mean and variance—plus epsilon so we never divide by zero. Second, learnable gamma and beta stretch and shift the normalized values so the layer keeps full expressiveness, which also cancels out the linear layer's bias. Third, our exact formula matches nn dot BatchNorm1d once we use biased variance with correction equals zero. [pause 1.5s] Now here is the twist that sets up our finale. BatchNorm needs a whole batch of examples to compute a mean and standard deviation. So what happens after training, when you want to generate a single brand-new name—a batch of size one? What is the standard deviation of one number?! In episode four, we uncover BatchNorm's weird side effects, running statistics, train versus eval mode, and why modern Transformers switched to LayerNorm. See you there. [pause 1.5s]"
+  }
+]

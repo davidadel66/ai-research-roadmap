@@ -1,0 +1,22 @@
+{
+  "_doc": "Chapter 1 spoken-text overrides, read by tools/narrate_ch01.py. beats.<id>.spoken replaces the storyboard narration as TTS input (lexicon.json is still applied on top). Use misaki inline phonemes [word](/ipa/) where possible: the original word stays the token, so word timestamps still match the storyboard text. The manifest 'text' stays the storyboard narration.",
+  "beats": {
+    "b04": {
+      "spoken": "Why is depth so unforgiving? Each layer multiplies the variance by fan in times the weights' variance: with this [init](/ᵻnˈɪt/), the gain squared. At gain one half, the spread halves every layer. At three it triples, until tanh caps it at plus or minus one.",
+      "why": "Default G2P gives init = ɪnˈɪt; in 'with this init,' whisper heard 'with this in it' on 3 of 3 takes, and a listener could too. The reduced first vowel ᵻnˈɪt (ih-NIT) keeps the in-IT sound and whisper hears 'init' on 2 of 2 takes.",
+      "attempts": [
+        {"spoken_term": "init (default ɪnˈɪt)", "takes": 3, "heard": "in it", "wer": 0.044},
+        {"spoken_term": "[init](/ˌɪnˈɪt/)", "takes": 1, "heard": "in it", "wer": 0.067},
+        {"spoken_term": "ih-nit", "takes": 1, "heard": "init", "wer": 0.022, "rejected": "misaki reads 'ih' as /aɪ/, so it says EYE-nit (wrong to a listener)"},
+        {"spoken_term": "in-it", "takes": 1, "heard": "in it", "wer": 0.044},
+        {"spoken_term": "[init](/ɪˈnɪt/)", "takes": 2, "heard": "e in it", "wer": 0.111},
+        {"spoken_term": "in-nit", "takes": 2, "heard": "in knit", "wer": 0.044},
+        {"spoken_term": "[init](/ᵻnˈɪt/)", "takes": 2, "heard": "init", "wer": 0.0, "chosen": true}
+      ]
+    }
+  },
+  "notes": {
+    "b02": "No override. The first take was heard as 'tanche' (WER 4.3%), but the phonemes were the lexicon's tˈænʧ, the same as in b01 and b04. Fresh takes of the unchanged text were heard as 'tanh' / 'tanch' (WER 0), so the beat was re-synthesised (Kokoro is not deterministic; each synthesis is a new sample).",
+    "b03": "No override. Whisper writes 'towards' for Kokoro's 'toward' (tˈɔɹd): whisper's spelling preference, WER 3%."
+  }
+}

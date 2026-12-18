@@ -1,0 +1,22 @@
+# Series dark theme for notebook plots (same palette as batchnorm-video/common.py).
+# C0 = INK (curves), C1 = ACT (activations / pre-activations), C2 = DANGER, C3 = GRAD.
+figure.facecolor: 0F141C
+figure.edgecolor: 0F141C
+figure.figsize: 7, 3.6
+figure.dpi: 110
+savefig.facecolor: 0F141C
+axes.facecolor: 0F141C
+axes.edgecolor: 5F6B7C
+axes.labelcolor: ECE6DA
+axes.grid: True
+grid.color: 2A3444
+grid.linestyle: -
+grid.linewidth: 0.8
+axes.prop_cycle: cycler('color', ['ECE6DA', '2EC4B6', 'EF476F', 'FF9F1C', 'A3ABB8'])
+lines.linewidth: 2.5
+lines.markersize: 9
+text.color: ECE6DA
+xtick.color: A3ABB8
+ytick.color: A3ABB8
+font.size: 13
+legend.frameon: False

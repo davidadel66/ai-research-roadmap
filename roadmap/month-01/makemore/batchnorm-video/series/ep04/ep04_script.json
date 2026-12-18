@@ -1,0 +1,42 @@
+[
+  {
+    "id": "e00",
+    "title": "Welcome to the finale & the batch-of-one paradox",
+    "say": "Hi everyone, welcome to the fourth and final episode of our series! Last time, we built Batch Normalization completely from scratch: standardize each neuron across the minibatch with epsilon, then stretch by gamma and shift by beta, and verify it bit-for-bit against PyTorch. Now here is the paradox we left off on. BatchNorm requires a whole batch of examples to compute a mean and standard deviation. So what happens after training, when you want to generate a single brand-new name—a batch of size one? What is the standard deviation of a single number? Today, we unpack BatchNorm's strangest side effect, how running statistics solve inference, why forgetting dot eval silently breaks production models, and why modern Transformers moved on to LayerNorm. [pause 1.5s]"
+  },
+  {
+    "id": "e01",
+    "title": "Batch coupling: your prediction depends on your batchmates",
+    "say": "Before we solve inference, look closely at a weird side effect baked right into BatchNorm during training. Because every neuron's mean and variance are computed across all thirty-two examples in the minibatch, example zero's output is no longer a pure function of example zero—it is mathematically coupled to its thirty-one batchmates! Watch what happens on our real trained model when we feed the exact same three-letter context, a, b, e, from the name isabella, paired with forty different random batches of thirty-one other examples. Look at the predicted probability of the next letter, l. [pause 1.5s] Even though the input a, b, e never changed once, its probability bounces everywhere from thirty-seven percent up to eighty-two percent! At first glance, this looks like a bug—and sometimes it really is a headache. Surprisingly, during training, that tiny random jitter acts like built-in noise that slightly helps against overfitting, almost like a mild regularizer. [pause 1.5s]"
+  },
+  {
+    "id": "e02",
+    "title": "The batch-of-one crash & running statistics",
+    "say": "Now try feeding a single example—shape one by one hundred—into PyTorch's BatchNorm1d while it is still in training mode. Let's run it. [pause 1.5s] Immediate crash: ValueError, expected more than one value per channel when training! How do we fix inference? We could pass the entire training set through the network once after training to measure the exact global mean and variance—that works, and it's super clean. Even simpler, PyTorch keeps a running moving average right during training! On every training step, the old running mean gets ninety percent of the vote, and the new batch mean gets ten percent—that zero point one weight is what PyTorch calls momentum. Notice the crucial distinction: gamma and beta are learned by gradient descent, while running mean and running var are simply counted as we go and saved alongside the model. Check our three-line manual moving average against PyTorch's running mean: max difference four point eight times ten to the minus seven, exact match! [pause 1.5s]"
+  },
+  {
+    "id": "e03",
+    "title": "Train mode vs. Eval mode (the classic PyTorch bug)",
+    "say": "That gives every BatchNorm layer two completely different personalities, controlled by one switch: dot train and dot eval. In training mode, BatchNorm computes fresh statistics from the current minibatch and updates its running averages. Flip the switch to model dot eval, and BatchNorm freezes those running averages and normalizes each example independently—no batchmates, no jitter, and batch size one works cleanly! Look at our trace of a, b, e again: in eval mode, the probability of l locks dead steady at sixty-nine point one percent every single time. Forgetting to call model dot eval before deployment or validation is one of the most notorious silent bugs in all of deep learning—your code won't always crash, your predictions will just quietly depend on whatever other requests happened to share the batch! [pause 1.5s]"
+  },
+  {
+    "id": "e04",
+    "title": "The full PyTorch model & honest results",
+    "say": "Now let's put everything we built across all four episodes together into a clean PyTorch module using nn dot Sequential: five stacked blocks of Linear with bias equals False, BatchNorm1d, and Tanh, followed by our output projection—forty-seven thousand and twenty-four learnable parameters in total. One neat layout note: PyTorch's nn dot Linear stores its weights transposed, as out features by in features—one hundred by thirty—a row per neuron instead of a column. Calling model dot eval once at the top flips every BatchNorm layer inside automatically. Now let's be completely honest about what BatchNorm buys us on this small name-generator model! Compare final dev loss after two hundred thousand steps: two point zero eight zero with BatchNorm, versus two point zero nine one without it using careful Kaiming init. On a small well-tuned network, the final loss is nearly identical. BatchNorm's true superpower is forgiveness: even if you choose a terrible initial gain like zero point two or three, BatchNorm snaps every layer right back into the healthy zone automatically. [pause 1.5s]"
+  },
+  {
+    "id": "e05",
+    "title": "Why does BatchNorm really work? (Still debated!)",
+    "say": "Here's an honest truth that textbooks often gloss over: researchers still debate *why* BatchNorm works so well! In the original twenty fifteen paper, Ioffe and Szegedy proposed a compelling story: as early layers update during training, the input distribution to deeper layers constantly shifts—they called this internal covariate shift, and argued BatchNorm cures it by pinning each layer's distribution steady. Three years later, in twenty eighteen, Shibani Santurkar and colleagues at MIT ran a clever experiment: they deliberately injected random noise *after* BatchNorm to re-introduce covariate shift—and the network still trained just as fast! Their conclusion? BatchNorm's real magic is that it makes the optimization landscape dramatically smoother and more predictable, so gradient descent can take larger, steadier steps without bouncing off cliffs. Good science updates its explanations when new evidence arrives. [pause 1.5s]"
+  },
+  {
+    "id": "e06",
+    "title": "Beyond BatchNorm: why Transformers use LayerNorm & RMSNorm",
+    "say": "And that brings us straight to modern deep learning! If BatchNorm was so revolutionary, why don't GPT, Claude, or Llama use it? Look at the two-dimensional batch matrix one last time: rows are examples, columns are features or neurons. BatchNorm normalizes *vertically* down each column—which creates batch coupling, breaks at batch size one, and turns variable-length text sequences into a nightmare! Now rotate that normalization ninety degrees to run *horizontally* across each single example's own features. That's Layer Normalization—introduced by Jimmy Ba, Jamie Kiros, and Geoffrey Hinton in twenty sixteen. Zero batch coupling. Zero train-versus-eval mismatch. Identical behavior whether your batch size is one or one thousand! Modern models like Llama go one step further with RMSNorm, which skips subtracting the mean altogether for extra speed. [pause 1.5s]"
+  },
+  {
+    "id": "e07",
+    "title": "Series finale recap & your next challenge",
+    "say": "Look how far you've come across these four episodes—starting from a single blank notebook and zero tricks! In episode one, we discovered how large raw sums saturate tanh and starve neurons of gradients. In episode two, we derived why variances add with fan-in and unlocked Kaiming initialization. In episode three, we built Batch Normalization by hand and verified it bit-for-bit against PyTorch. And today, we mastered batch coupling, running statistics, train versus eval mode, and the bridge straight to LayerNorm in modern Transformers. [pause 1.5s] Now there is one legendary exercise we deliberately left untouched for you: deriving BatchNorm's backward pass by hand on paper and in plain tensors, without calling dot backward! Go build that from memory—once you survive that derivation, backpropagation will never feel like magic again. Thanks for watching the entire series, and I'll see you in the next one! [pause 1.5s]"
+  }
+]

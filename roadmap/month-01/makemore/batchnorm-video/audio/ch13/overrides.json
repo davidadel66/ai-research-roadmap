@@ -1,0 +1,17 @@
+{
+  "_doc": "Chapter-local spoken overrides for ch13, read by audio/ch13/build_ch13.py. beat -> {spoken}: text fed to Kokoro instead of the storyboard narration. lexicon.json is still applied outside misaki inline-phoneme spans [word](/ipa/); the spans keep the original words, and build_ch13.py maps word timestamps back to the storyboard words, so Beat.at('Zhang') and Beat.at('R M S norm') keep working. Do not edit tts.py / lexicon.json / storyboard.json for chapter fixes. Beats without an entry passed QA with the storyboard text plus the shared lexicon.",
+  "b04": {
+    "spoken": "[R M S](/ˌɑɹˌɛmˈɛs/) norm, from [Zhang](/ʤˈɑŋ/) and Sennrich in twenty nineteen, goes further. It skips subtracting the mean, drops beta, and only divides by the root mean square.",
+    "why": "Zhang: misaki G2P gives ʒˈæŋ (French-style 'zh', 'a' as in cat). The storyboard's lexicon_suggestions ask for 'Jahng', so it is ʤˈɑŋ here. Whisper writes 'Zhang' for both, so the phonemes were the check, not the transcript. With ʤˈɑŋ alone, the sentence prosody shifted and unprompted whisper heard the opening letter as 'Our MS norm' (WER 11.5%). Reading RMS as one initialism with final stress (ˌɑɹˌɛmˈɛs, ar-em-ESS, how people say it) is heard as 'RMSNORM' unprompted (WER 3.8%; prompted 0%). The one unprompted miss is Sennrich spelled 'Senric', which is the lexicon's own 'Sen-rick' sound, and it is spelled right with the names prompt.",
+    "tried": {
+      "R M S norm + [Zhang](/ʤˈɑŋ/)": "unprompted 'Our MS norm', WER 11.5%",
+      "R M S norm + Jahng (plain respelling)": "same audio as ʤˈɑŋ (misaki maps Jahng to ʤˈɑŋ), WER 11.5%",
+      "R M S norm + [Zhang](/ʤˈɔŋ/)": "WER 3.8%, but 'jawng' is a worse match for the name",
+      "R M S norm + [Zhang](/ʤˌɑŋ/)": "WER 3.8%, but the name loses its stress",
+      "R M S norm — (dash) + [Zhang](/ʤˈɑŋ/)": "WER 3.8%; works only through a punctuation tweak",
+      "[R M S](/ˌɑɹˌɛmˈɛs/) norm + [Zhang](/ʤˈɑŋ/)": "WER 3.8% unprompted / 0% prompted. KEPT"
+    },
+    "attempts": 3
+  },
+  "_b05_note": "No override. The lexicon's 'lah-muh' gives Llama-style three stresses (lˈɑmˈʌstˈIl), but unprompted whisper spells it 'llama-style' (WER 0%). Natural-stress alternatives [Llama-style](/lˈɑməstˌIl/) and [Llama](/lˈɑmə/)-style were heard as the homophone 'Lama-style', so the storyboard text was kept."
+}

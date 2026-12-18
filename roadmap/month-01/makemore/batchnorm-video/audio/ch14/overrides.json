@@ -1,0 +1,15 @@
+{
+ "_doc": "Chapter-local spoken overrides for ch14, read by audio/ch14/build_ch14.py. beat -> {spoken}: text fed to Kokoro instead of the storyboard narration (lexicon.json is still applied on top, so [Kaiming](/../) keeps the lexicon word 'kye-ming' in the word timestamps and Beat.at('Kaiming') still works). Do not edit tts.py / lexicon.json / storyboard.json for chapter fixes.",
+ "b04": {
+  "spoken": "The vocabulary to own: saturation and dead neurons. [Kaiming](/kˈI mˈɪŋ/) gain. Batch versus running statistics, kept as an exponential moving average. Affine parameters. Parameters versus buffers. Train and eval mode. Scale invariance. Internal covariate shift versus loss landscape smoothness. Layer norm and R M S norm.",
+  "why": "With the lexicon form (kye-ming -> kˈImˈɪŋ) unprompted whisper heard 'Chiming gain' (prompted was exact). Two stressed syllables (kˈI mˈɪŋ, 'Kai Ming'), the same form ch03/b01 uses, is heard as 'Kaiming gain' with and without the name prompt (WER 0%), and keeps the name consistent across chapters.",
+  "tried": [
+   "lexicon default kˈImˈɪŋ: unprompted 'Chiming', prompted 'Kaiming' (WER 2.4% / 0%)",
+   "[Kaiming](/kˈI mˈɪŋ/): unprompted and prompted 'Kaiming' (WER 0% / 0%) -> kept",
+   "[Kaiming](/kˈImɪŋ/): unprompted 'chiming', prompted 'Keiming' (rejected)",
+   "[Kaiming](/kˈaɪmɪŋ/): 'chiming' both ways (rejected)",
+   "Kai-ming (plain respelling, G2P kˈImˈɪŋ): unprompted 'chiming', prompted 'Kaiming' (rejected)"
+  ],
+  "attempts": 1
+ }
+}

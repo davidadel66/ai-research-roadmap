@@ -1,0 +1,8 @@
+{
+ "_doc": "Chapter-local TTS overrides for ch12, read by audio/ch12/build_ch12.py. 'spoken' is sent to Kokoro verbatim (lexicon.json is NOT re-applied, so it already contains the lexicon's output). misaki inline phonemes [word](/ipa/) keep the original word in the word timestamps, so b.at('Santurkar') still works. Do not edit tts.py / lexicon.json / storyboard.json for chapter fixes.",
+ "b04": {
+  "spoken": "In twenty eighteen, [Santurkar](/sˌæntˈuɹkɑɹ/) and colleagues tested that story, injecting random noise after every batch norm layer to shift the distributions on every step.",
+  "why": "The lexicon IPA sˌæntˈʊɹkɑɹ (short 'book' vowel) is heard by unprompted whisper as 'Santorcar'/'Santorkar' (0/3 takes correct; prompted 2/3, once 'Saanturkar'). A long 'oo' (sˌæntˈuɹkɑɹ, san-TOOR-kar) matches the lexicon's own say-respelling 'Sun-toor-car' and was heard as 'Santurkar' in 6/6 runs (3 takes x unprompted + name-prompted).",
+  "attempts": ["sˌæntˈʊɹkɑɹ (lexicon default): Santorcar / Santorkar", "sˌʌntˈuɹkɑɹ: Sun Turkar / Sunturkar", "sˌæntˈɜɹkɑɹ: Santurkar / San Turkar", "sˌɑntˈuɹkɑɹ: San Turkar / Saan Turkar", "sˌæntˈuɹkɑɹ: Santurkar x6 (kept)"]
+ }
+}

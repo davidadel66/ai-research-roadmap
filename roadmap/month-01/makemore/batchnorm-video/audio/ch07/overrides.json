@@ -1,0 +1,3 @@
+{
+ "_doc": "Chapter-local spoken overrides for ch07 (read by tools/ch07_narration.py). Format: {\"bNN\": {\"spoken\": \"respelled text for synthesis\", \"reason\": \"...\", \"prompt\": \"optional whisper prompt\"}}. The storyboard narration stays the manifest 'text'. QA on 2026-12-16: every beat had WER 0 and all key terms (bias, batch norm, batch mean, normalized, gradient, Beta) were heard as intended, so no overrides were needed."
+}

@@ -1,0 +1,3 @@
+{
+ "_comment": "Chapter-local TTS respellings: {beat: {\"spoken\": text fed to TTS instead of the narration, \"why\": reason}}. Prefer misaki inline phonemes [word](/ipa/) so word timestamps keep the original word. Read by tools/ch02_narration.py. None needed: all ch02 beats passed QA on attempt 1 (WER <= 4.2%, key terms heard as intended)."
+}

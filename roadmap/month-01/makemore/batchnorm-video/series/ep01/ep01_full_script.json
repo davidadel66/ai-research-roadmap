@@ -1,0 +1,62 @@
+[
+  {
+    "id": "e00",
+    "title": "Hello & series roadmap",
+    "say": "Hi everyone! In this series, we're going to open up a neural network and look closely at what actually happens to the numbers flowing inside it—both at initialization and during training. A lot of tutorials treat deep networks like a black box: stack a bunch of layers, hit train, and hope the loss goes down. But if you actually peek inside a naive network, you quickly discover that it can quietly break before it even takes step one. Over the next four episodes, we'll diagnose why that happens, fix initialization from first principles, and build Batch Normalization completely from scratch. Today, in episode one, we start with the most fundamental question: what comes out of a neuron, why do its outputs get stuck, and why does that stop the network from learning? [pause 1.5s]"
+  },
+  {
+    "id": "e01",
+    "title": "The task & Names dataset",
+    "say": "To make all of this concrete, we're going to work with a real model and a real dataset—no hand-waving. The task is a character-level name generator. We start with a plain text file containing thirty-two thousand real names: emma, olivia, ava, isabella, sophia, and so on. To turn a list of names into a training dataset, we slide a three-character context window across every word, using a dot to mark the start and end. Given dot, dot, dot, predict e. Given dot, dot, e, predict m. Dot, e, m, predict m. E, m, m, predict a. And given m, m, a, predict dot, meaning the name is finished. Do that across all thirty-two thousand names, and we get over two hundred and twenty-eight thousand training examples: three characters in, predict the next character out. [pause 1.5s]"
+  },
+  {
+    "id": "e02",
+    "title": "The exact network shape",
+    "say": "Now let's look at the exact shape of the neural network we're building, before we add any tricks like BatchNorm. Follow a minibatch of thirty-two examples from left to right. Input X has shape thirty-two by three: thirty-two examples, three character indices each. First, we look up each character in an embedding table C of shape twenty-seven by ten—twenty-seven characters, a through z plus the dot, each represented by ten learnable numbers. That gives us a tensor of shape thirty-two by three by ten, which we flatten into thirty-two by thirty. Next comes our hidden layer: a weight matrix W1 of shape thirty by one hundred, plus a bias vector b1 of length one hundred. That produces one hundred raw numbers per example, which we pass through a nonlinearity called tanh. That hidden layer is simply one hundred neurons working in parallel, each reading all thirty input numbers. Finally, a second linear layer maps those hundred outputs to twenty-seven logits—one score for every possible next character. Everything we're about to uncover happens right here, inside this hidden layer. [pause 1.5s]"
+  },
+  {
+    "id": "e03",
+    "title": "Step zero in PyTorch",
+    "say": "Alright, let's jump into a PyTorch notebook and actually run this network at step zero—before a single step of training. Up top, we load the thirty-two thousand names and split them into our training, dev, and test sets. Next, we create our parameters using a fixed random seed so your numbers will match mine: C is twenty-seven by ten, W1 is thirty by one hundred, and b1 has one hundred biases. Every single entry is just an ordinary random number drawn from a standard Gaussian around zero. Nothing has been trained yet. Now we sample a minibatch of thirty-two random examples, look them up in C, flatten to thirty-two by thirty, multiply by W1 and add b1 to get the pre-activations h pre act, and apply tanh to get h. Let's run it. [pause 1.5s] Thirty-two examples in, one hundred neuron outputs per example. [pause 1s]"
+  },
+  {
+    "id": "e04",
+    "title": "The surprise inside h[0, :8]",
+    "say": "Now let's peek inside h. Row zero is our first example, and let's print just its first eight neuron outputs: h zero colon eight. Before we run this, think for a second: everything came from standard random numbers centered at zero. So what would you expect these eight numbers to look like? [pause 2s] Let's see. [pause 1.5s] Wait a minute. Look closely at those numbers. One point zero zero zero zero. Minus zero point nine nine nine nine. Seven out of the eight are pressed right up against plus one or minus one. Only one of them—zero point two two—is sitting comfortably in the middle. And notice a second clue: not a single number ever goes past one, in either direction. That's genuinely weird. Why did innocent random numbers end up slammed against one and minus one? And does that even hurt us? Nothing crashed. Let's figure out the first question before deciding if we have a problem. [pause 1.5s]"
+  },
+  {
+    "id": "e05",
+    "title": "Zooming into one neuron",
+    "say": "A hundred neurons reading thirty inputs is a bit crowded to stare at, so let's zoom all the way down to a single toy neuron with just three inputs: one, minus two, and three. Every neuron in our layer does the exact same simple calculation. Each input gets multiplied by its own learnable weight—here zero point five, zero point two five, and zero point one. We sum those three products together, and add one bias term, zero point two. You can do this one in your head: zero point five, minus zero point five, plus zero point three, plus zero point two, gives a clean sum of zero point five. Then comes the final step: we pass that sum through tanh, short for hyperbolic tangent. Tanh is a squashing function: it takes any real number, no matter how large, and compresses it into the range minus one to one. Zero point five goes in, zero point four six comes out. That's the entire neuron: weighted sum, plus bias, then tanh. And that already explains half our mystery—nothing can ever escape minus one to one. [pause 1.5s]"
+  },
+  {
+    "id": "e06",
+    "title": "The saturation intuition & TanhPlot",
+    "say": "Okay, zero point five barely moved. So why were seven of our eight real neurons pinned right at the edges? Think of a speaker with a hard volume ceiling—no matter how far you twist the dial, the output physically cannot exceed one. Around the middle, turning the sum from one to two produces a clear, healthy jump in the output: zero point seven six up to zero point nine six, a step of zero point two zero. Now twist the dial by the exact same amount, from four to five. Look at the meter: zero point nine nine nine three to zero point nine nine nine nine. You pushed just as hard, and the output moved by less than one thousandth. [pause 1.5s] Look at that same behavior drawn as a curve. Near zero, tanh is steep and responsive. Past about two in either direction, the curve goes almost completely flat. When a neuron's sum lands out in these flat tails, we say the neuron is saturated—like a soaked sponge that can't absorb any more water. [pause 1.5s]"
+  },
+  {
+    "id": "e07",
+    "title": "Checking hpreact & plotting the 8 real neurons",
+    "say": "Now let's go back to our real network and test our hypothesis. If seven of those eight outputs in h were saturated, what should their raw sums—h pre act—look like? Small numbers near zero, or large numbers past two? [pause 2s] Let's check. [pause 1.5s] Eleven and a half. Six point one. Minus four point nine. Almost every single sum is way past two! Only neuron one—zero point two three—is near zero. Drop all eight of those real numbers onto our tanh curve, and everything clicks into place. Seven land deep inside the red saturated tails—two are so huge they fly right off the right edge of our axes—while that one healthy neuron sits right on the steep middle of the curve. [pause 1.5s]"
+  },
+  {
+    "id": "e08",
+    "title": "Why saturation kills learning (hiker + slope curve)",
+    "say": "So mystery one is solved: large raw sums pushed our neurons into tanh's flat tails. Now mystery two: why is that actually a problem? Nothing crashed, and the network still outputs valid numbers. To see what breaks, imagine a blindfolded hiker trying to walk downhill to reduce the error. How does the hiker know which way to step? By feeling the slope under their boots. On a steep hillside, the tilt is unmistakable—every step makes steady progress. Now drop that same hiker onto a flat plateau. Take a small test step left or right, and your altitude barely changes. You get no feedback, so you're stuck. [pause 1.5s] Gradient descent works the exact same way: every weight learns by reading the local slope—the gradient—flowing backward through tanh. Look at tanh's derivative, one minus tanh squared, drawn right underneath it. At zero, the slope is one—full learning signal passes straight through. Out in the flat tails, the slope collapses straight to zero. [pause 1.5s]"
+  },
+  {
+    "id": "e09",
+    "title": "PyTorch proof: 119x gradient collapse",
+    "say": "Let's verify that directly in PyTorch on our three-input toy neuron. First, with our small weights where the sum was zero point five, we call backward and inspect w dot grad—the learning signal reaching each weight. Run it. [pause 1.5s] Zero point seven nine, minus one point five seven, two point three six. Clean, strong gradients. Now keep the exact same inputs, and scale those weights up by ten, pushing the sum from zero point five out to three point two. Watch what happens to the gradients. [pause 2s] Zero point zero zero six six. Over one hundred and nineteen times smaller! The neuron isn't throwing an error, it's effectively deaf to feedback. And in deep networks—where many layers multiply these tiny slopes together—the gradient signal vanishes altogether. In the nineteen nineties, Sepp Hochreiter, and Yoshua Bengio with his colleagues, analyzed this exact failure mode and gave it its name: the vanishing gradient problem. [pause 1.5s]"
+  },
+  {
+    "id": "e10",
+    "title": "The full 32x100 saturation map",
+    "say": "That was just one example and eight neurons. Let's zoom out and measure the entire hidden layer across our full minibatch of thirty-two examples and one hundred neurons. Let's count how many activations have absolute value above zero point nine seven—where more than ninety-four percent of the gradient is already gone. One line of code: h dot abs greater than zero point nine seven, dot float, dot mean. [pause 1.5s] Seventy-one percent. Two thousand two hundred and seventy-four out of three thousand two hundred neuron outputs are already saturated at step zero! Here is that exact thirty-two by one hundred matrix, painted red wherever a neuron is saturated. Look at neuron ninety-six near the right edge—stuck on thirty-one out of thirty-two examples. Before training has even started, nearly three quarters of our layer is stranded on a flat plateau, barely able to learn. [pause 1.5s]"
+  },
+  {
+    "id": "e11",
+    "title": "Recap & Episode 2 bridge",
+    "say": "So step back and trace the whole chain reaction. We built a simple, clean character-level network and initialized its weights with ordinary standard Gaussian numbers. Somehow, those weights produced raw sums as large as eleven and a half, which pushed seventy-one percent of our neurons into tanh's flat tails, crushing their slopes to nearly zero and starving them of gradients. [pause 1.5s] That leaves one really interesting question for next time. Every single weight and embedding started as a small random number centered at zero. So why did adding them up explode all the way to eleven and a half? In episode two, we work out the simple variance math behind that explosion, and derive the classic initialization fix—Kaiming init—from scratch. I'll see you there. [pause 1.5s]"
+  }
+]

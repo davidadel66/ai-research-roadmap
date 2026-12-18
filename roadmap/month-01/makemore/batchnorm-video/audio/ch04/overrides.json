@@ -1,0 +1,3 @@
+{
+  "_doc": "Chapter-local respellings for ch04 narration. Format: {\"bNN\": {\"spoken\": \"text sent to Kokoro instead of the storyboard narration\", \"why\": \"...\"}}. Applied by audio/ch04/qa_ch04.py build (lexicon.json still applies on top). Empty on purpose: on 2026-12-16 all 7 beats passed QA with the storyboard text plus the shared lexicon (WER 0% with the names prompt; the unprompted whisper run had one name miss, Szegedy heard as 'Segeti', in b01 = 6.2%). Key terms were heard as intended: Ioffe (as 'Yofi', which the lexicon accepts), Szegedy, Karpathy, Gaussian, pre-activations, tanh (as 'Tanch'), Goldilocks, micrograd, backprop, thirty-two. No clipping, longest internal pause 0.77 s, edges padded to 0.15 s. Details: audio/ch04/qa_report.json."
+}

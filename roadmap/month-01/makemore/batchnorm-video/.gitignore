@@ -1,0 +1,15 @@
+# local env + generated artefacts (regenerate with the commands in NOTES-setup.md)
+.venv/
+media/
+# audio/: generated wavs/manifests are ignored, but the chapter narration drivers and their
+# respelling overrides are inputs that build.sh needs, so they stay tracked
+audio/*/*
+!audio/*/*.py
+!audio/*/overrides.json
+audition/
+precomputed/
+frames/
+__pycache__/
+*.mp4
+*.wav
+*.mov

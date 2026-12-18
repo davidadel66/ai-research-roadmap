@@ -1,0 +1,14 @@
+{
+ "_doc": "Chapter-local spoken overrides for ch11, read by audio/ch11/build_ch11.py. beat -> {spoken}: text fed to Kokoro instead of the storyboard narration (lexicon.json is still applied on top). Normally words are identical to the storyboard and only punctuation or misaki inline phonemes [word](/ipa/) change, so word timestamps keep the original words and Beat.at() keeps working. When a review asks for a wording change, the entry also sets 'text' (the plain words actually narrated): timestamps and QA then use that text. Do not edit tts.py / lexicon.json / storyboard.json for chapter fixes.",
+ "b01": {
+  "spoken": "So, what does all this buy you? Back to the cold open, where a bad gain wrecked the histograms... and switch batch norm on.",
+  "why": "Punctuation only. The plain take ran 'where a bad gain wrecked the histograms, and switch batch norm on' as one 3.6 s run (~200 wpm, no pause at the comma), and unprompted whisper heard 'wreck the histograms'. The ellipsis adds a 0.5 s breath before the instruction 'and switch batch norm on', and whisper hears 'wrecked' unprompted (WER 0). Rejected: '. And switch' (still 'wreck'), ': where' (still 'wreck'), em dash (still 'wreck'), 'And now,' (adds a word).",
+  "attempts": 2
+ },
+ "b04": {
+  "spoken": "The real test is [Karpathy's](/kɑɹpˈɑθiz/) four diagnostic plots, the ones you'll build in your notebook: activations forward, gradients backward, gradients on the weights, and update size relative to the weights.",
+  "why": "Default misaki G2P gives kˈɑɹpəθiz (KAR-puh-theez, stress on the first syllable) and unprompted whisper wrote 'Carpathy's'. Tried kɑɹpˈæθiz (ch10's vowel; heard 'Carpathi's'), kˌɑɹpˈæθiz (heard 'CarPathy's') and kɑɹpˈɑθiz (kar-PAH-theez; heard 'Karpathy's' unprompted). Kept kɑɹpˈɑθiz. Review (2026-12-16): 'the ones in your notebook' was not true yet (David's makemore_part_3.ipynb only has the per-layer activation stats printout), so the line now says 'the ones you'll build in your notebook'. The storyboard is shared and unchanged; 'text' holds the narrated words.",
+  "attempts": 3,
+  "text": "The real test is Karpathy's four diagnostic plots, the ones you'll build in your notebook: activations forward, gradients backward, gradients on the weights, and update size relative to the weights."
+ }
+}

@@ -1,0 +1,8 @@
+{
+  "_doc": "Chapter-local spoken overrides for ch10, read by audio/ch10/build_ch10.py. beat -> {spoken}: text fed to Kokoro instead of the storyboard narration (lexicon.json is still applied on top). Use misaki inline phonemes [word](/ipa/) so word timestamps keep the original word (Beat.at keeps working). Do not edit tts.py / lexicon.json / storyboard.json for chapter fixes.",
+  "b03": {
+    "spoken": "[Karpathy](/kɑɹpˈæθi/) shows the same pattern in ResNet, a real vision model: convolution, batch norm, ReLU, and like your code, no bias on the convolutions. Here each channel plays the role of a neuron, normalized over the batch and every pixel.",
+    "why": "Default misaki G2P stresses Karpathy on the first syllable (kˈɑɹpəθi, KAR-puh-thee); the usual pronunciation is kar-PATH-ee. Unprompted whisper heard the default as Carpathy and this version as Karpathy. Tried kɑɹpˈæθi, kɑɹpˈɑθi, kˌɑɹpˈæθi (all heard correctly); kept kɑɹpˈæθi.",
+    "attempts": 2
+  }
+}

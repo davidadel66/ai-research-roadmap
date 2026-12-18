@@ -1,0 +1,10 @@
+{
+  "title": "Episode 1 pilot: what comes out of a neuron? (the first ~5.5 minutes)",
+  "covers": "Voice-revised opening of Episode 1 (beats b01-b12). Cold-opens on the real pinned outputs (`h[0, :8]`) in the first 20 seconds so the viewer feels the contradiction immediately, then breezes cleanly through the step-zero setup, unpacks one tiny 3-input neuron by hand, refreshes `tanh`, and ends on the cliffhanger where pushing from 4 to 5 barely moves the output. Continues into `after-pilot.json` (b13-b19).",
+  "timing_note": "Timing model: speech at 130 wpm; typing at 15 characters/s, overlapping narration; each beat = max(speech, typing) + its [pause] markers (+1 s for a pasted cell). Pauses are reserved for reveals, predictions, mental math, and punchlines—not inserted between ordinary sentences.",
+  "notes": [
+    "**Varied run cues.** Cells run on natural spoken cues ('Run that', 'Let's see', 'Okay, let's check', 'Watch what happens', 'Let's run it') followed by a silent look pause of at least 2 s.",
+    "**TTS.** 'tanh' is spoken via `lexicon.json` ('tanch'). 'h pre act' is written as three words so the voice reads David's variable name `hpreact`.",
+    "**After the pilot render:** measure the real speech wpm of the voice and re-run the gates with it."
+  ]
+}

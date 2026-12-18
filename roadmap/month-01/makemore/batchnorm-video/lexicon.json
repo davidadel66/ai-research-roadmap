@@ -1,0 +1,211 @@
+{
+  "_doc": "Pronunciation lexicon applied by tts.py before synthesis. key = term as written in the script (whole-word, case-insensitive unless case:true; spaces also match hyphens). say = plain respelling. ipa (optional) = misaki/Kokoro phonemes, used instead of say. test/expect/prompt = sentence + regex used by `tts.py lexicon-test` (whisper must hear expect). prompt = optional whisper initial prompt (only for proper names, so whisper can spell them).",
+  "entries": {
+    "tanh": {
+      "say": "tanch",
+      "test": "Each hidden layer ends with a tanh nonlinearity that squashes values into the range from minus one to one.",
+      "expect": "\\btanh\\b|\\btanch\\b|\\btan[ -]h\\b"
+    },
+    "ReLU": {
+      "say": "ray-loo",
+      "test": "The ReLU nonlinearity sets every negative input to zero and passes positive values straight through.",
+      "expect": "\\brelu\\b|\\bre-?lu\\b|\\bray-?lu\\b"
+    },
+    "LayerNorm": {
+      "say": "layer norm",
+      "test": "Transformers use LayerNorm, which normalizes each example on its own instead of across the batch.",
+      "expect": "layer ?norm"
+    },
+    "RMSNorm": {
+      "say": "R M S norm",
+      "test": "Many modern language models use RMSNorm, a simpler cousin that skips the mean.",
+      "expect": "r\\.?m\\.?s\\.? ?norm"
+    },
+    "BatchNorm1d": {
+      "say": "batch norm one D",
+      "test": "In PyTorch the layer is called BatchNorm1d, and it lives in torch dot n n.",
+      "expect": "batch ?norm ?(1|one) ?d"
+    },
+    "BatchNorm": {
+      "say": "batch norm",
+      "test": "BatchNorm was the first normalization layer that made deep networks easy to train.",
+      "expect": "batch ?norm"
+    },
+    "PyTorch": {
+      "say": "pie torch",
+      "test": "Let's open the PyTorch documentation and compare it to our own version.",
+      "expect": "py ?torch"
+    },
+    "Kaiming": {
+      "say": "kye-ming",
+      "test": "Kaiming initialization scales each weight by the gain divided by the square root of the fan in.",
+      "expect": "kaiming|kai ming",
+      "prompt": "Kaiming init, fan in."
+    },
+    "softmax": {
+      "say": "soft max",
+      "test": "The softmax turns the twenty seven logits into a probability for every next character.",
+      "expect": "soft ?max"
+    },
+    "logits": {
+      "say": "lojits",
+      "test": "If the logits are huge at initialization, the network is confidently wrong.",
+      "expect": "\\blogits\\b"
+    },
+    "epsilon": {
+      "say": "epsilon",
+      "test": "We add a small epsilon under the square root so we never divide by zero.",
+      "expect": "epsilon"
+    },
+    "gamma": {
+      "say": "gamma",
+      "test": "The gain gamma starts at one, so at first the layer passes the normalized values through unchanged.",
+      "expect": "gamma"
+    },
+    "beta": {
+      "say": "bayta",
+      "test": "The bias beta starts at zero and learns where each neuron should be centered.",
+      "expect": "\\bbeta\\b"
+    },
+    "mu": {
+      "say": "mew",
+      "test": "First we compute mu, the mean of this neuron over the batch.",
+      "expect": "\\bmu\\b|\\bmew\\b|μ"
+    },
+    "sigma": {
+      "say": "sigma",
+      "test": "Then we compute sigma, the standard deviation, and divide by it.",
+      "expect": "sigma|σ"
+    },
+    "x hat": {
+      "say": "ex hat",
+      "test": "The normalized value x hat has zero mean and unit variance across the batch.",
+      "expect": "\\bx[ -]?hat\\b|\\bex[ -]?hat\\b"
+    },
+    "fan in": {
+      "say": "fan in",
+      "test": "Kaiming initialization divides by the square root of the fan in, which is thirty for the first layer.",
+      "expect": "fan[ -]?in",
+      "ipa": "fˈæn ˈɪn",
+      "note": "Phonemes verified (fˈæn ˈɪn). Unprompted whisper writes 'fanon' after 'Kaiming' (language-model bias), so the test uses a prompt.",
+      "prompt": "Kaiming init, fan in."
+    },
+    "makemore": {
+      "say": "make more",
+      "test": "In makemore we predict the next character of a name from the previous three.",
+      "expect": "make ?more"
+    },
+    "Karpathy": {
+      "say": "Karpathy",
+      "test": "In his lecture, Andrej Karpathy builds this layer from scratch.",
+      "expect": "karpathy",
+      "prompt": "Ioffe, Szegedy, Santurkar, Andrej Karpathy, Sergey, Sennrich, Kiros, micrograd, Llama."
+    },
+    "Ioffe": {
+      "say": "Yoh-fee",
+      "ipa": "jˈOfi",
+      "prompt": "Ioffe, Szegedy, Santurkar, Andrej Karpathy, Sergey, Sennrich, Kiros, micrograd, Llama.",
+      "test": "Batch normalization was introduced by Sergey Ioffe and Christian Szegedy in twenty fifteen.",
+      "expect": "ioffe|yoff?i?e|yoff?i|yoff?y",
+      "note": "YOH-fee (close to Russian YOF-feh). Whisper cannot spell this name even with a prompt; it writes the phonetic 'Yoffi'."
+    },
+    "Szegedy": {
+      "say": "Segg-uh-dee",
+      "ipa": "sˈɛɡədi",
+      "prompt": "Ioffe, Szegedy, Santurkar, Andrej Karpathy, Sergey, Sennrich, Kiros, micrograd, Llama.",
+      "test": "Batch normalization was introduced by Sergey Ioffe and Christian Szegedy in twenty fifteen.",
+      "expect": "szegedy"
+    },
+    "Santurkar": {
+      "say": "Sun-toor-car",
+      "ipa": "sˌæntˈʊɹkɑɹ",
+      "prompt": "Ioffe, Szegedy, Santurkar, Andrej Karpathy, Sergey, Sennrich, Kiros, micrograd, Llama.",
+      "test": "Later, Santurkar and colleagues argued it works by smoothing the loss landscape.",
+      "expect": "santurkar"
+    },
+    "ResNet": {
+      "say": "rez net",
+      "test": "A ResNet stacks convolution, batch norm and ReLU over and over.",
+      "expect": "res ?net"
+    },
+    "EMA": {
+      "say": "E M A",
+      "case": true,
+      "test": "The running mean is an EMA, an exponential moving average of the batch means.",
+      "expect": "\\bema\\b|e\\.m\\.a\\.?|\\be m a\\b"
+    },
+    "eval": {
+      "say": "ee-val",
+      "test": "Before testing, we call eval so the layer uses its running statistics.",
+      "expect": "\\beval\\b|e-val"
+    },
+    "state dict": {
+      "say": "state dict",
+      "test": "The running statistics are buffers, so they are saved in the state dict but never trained.",
+      "expect": "state[ _]?dict"
+    },
+    "running_mean": {
+      "say": "running mean",
+      "test": "The buffer running_mean slowly tracks the average of the batch means.",
+      "expect": "running[ _]mean"
+    },
+    "running_var": {
+      "say": "running var",
+      "test": "The buffer running_var tracks the variance in the same way.",
+      "expect": "running[ _]var"
+    },
+    "MLP": {
+      "say": "M L P",
+      "case": true,
+      "test": "Our MLP has five hidden layers of one hundred neurons each.",
+      "expect": "\\bmlp\\b|m\\.l\\.p"
+    },
+    "Andrej": {
+      "say": "Ahn-dray",
+      "ipa": "ˈɑndɹA",
+      "prompt": "Ioffe, Szegedy, Santurkar, Andrej Karpathy, Sergey, Sennrich, Kiros, micrograd, Llama.",
+      "test": "In his lecture, Andrej Karpathy builds this layer from scratch.",
+      "expect": "andrej|andrei"
+    },
+    "Sergey": {
+      "say": "Sair-gay",
+      "ipa": "sˈɛɹɡA",
+      "prompt": "Ioffe, Szegedy, Santurkar, Andrej Karpathy, Sergey, Sennrich, Kiros, micrograd, Llama.",
+      "test": "The first author of the paper is Sergey Ioffe, who worked at Google.",
+      "expect": "sergey|sergei"
+    },
+    "Sennrich": {
+      "say": "Sen-rick",
+      "ipa": "sˈɛnɹɪk",
+      "prompt": "Ioffe, Szegedy, Santurkar, Andrej Karpathy, Sergey, Sennrich, Kiros, micrograd, Llama.",
+      "test": "RMSNorm was proposed by Zhang and Sennrich in twenty nineteen.",
+      "expect": "senn?rich",
+      "note": "SEN-rick; whisper spells it 'Senrich' (one n), which is the same sound."
+    },
+    "Kiros": {
+      "say": "Keer-ose",
+      "ipa": "kˈɪɹOs",
+      "prompt": "Ioffe, Szegedy, Santurkar, Andrej Karpathy, Sergey, Sennrich, Kiros, micrograd, Llama.",
+      "test": "Layer normalization comes from Ba, Kiros and Hinton.",
+      "expect": "kiros"
+    },
+    "micrograd": {
+      "say": "micro grad",
+      "ipa": "mˈIkɹOɡɹæd",
+      "prompt": "Ioffe, Szegedy, Santurkar, Andrej Karpathy, Sergey, Sennrich, Kiros, micrograd, Llama.",
+      "test": "Remember micrograd, where every operation knew its own local gradient?",
+      "expect": "micro ?grad"
+    },
+    "Llama": {
+      "say": "lah-muh",
+      "prompt": "Ioffe, Szegedy, Santurkar, Andrej Karpathy, Sergey, Sennrich, Kiros, micrograd, Llama.",
+      "test": "Models like Llama use RMSNorm instead of batch norm.",
+      "expect": "llama"
+    },
+    "batchmates": {
+      "say": "batch mates",
+      "test": "Each example's output now depends on its batchmates.",
+      "expect": "batch ?mates"
+    }
+  }
+}

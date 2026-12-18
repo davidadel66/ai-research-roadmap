@@ -1,0 +1,29 @@
+{
+  "_about": "Chapter-local spoken respellings for ch05, used by audio/ch05/narrate_ch05.py instead of the storyboard narration (the lexicon is still applied on top). [word](/ipa/) is misaki inline phonemes: Kokoro reads the IPA but the word list keeps the original word, so Beat.at() timestamps are unaffected.",
+  "b02": {
+    "spoken": "Batch norm works one column at a time. Pick a neuron: its thirty-two values, one per example, are what [we'll](/wˈil/) normalize.",
+    "why": "Default G2P reads we'll unstressed (wil), and whisper heard 'are what will normalize'. A stressed /wˈil/ is heard as we'll. Tried: /wˈil/ (kept, WER 0), /wˈiəl/ (WER 0), 'wee'll' (WER 0), 'we'll be normalizing' (rewording, rejected)."
+  },
+  "b03": {
+    "spoken": "First, the batch mean, mu: add up the thirty-two values and divide by thirty-two. Then the batch variance, sigma squared: the average [squared](/skwˈɛɹd/) [distance](/dˌɪstᵊns/) from that mean.",
+    "why": "'squared distance' merged its two d sounds, and whisper heard 'average square distance'. Moving distance to secondary stress keeps 'squared' prominent. Tried: /skwˈɛɹdə/ (heard 'squared a', rejected), /ˈdɪstᵊns/ (heard 'squared u', rejected), [squared](+2) (still 'square'), /dˌɪstᵊns/ (kept, WER 0)."
+  },
+  "extras": {
+    "b03_sigma": {
+      "beat": "b03",
+      "text": "Its square root, sigma, is the spread.",
+      "why": "Review of the ch05 draft (b03, 33.3 s): the sigma-squared to sigma step played in narration silence, and nothing said that sigma is the square root of the variance, although b05 ('Divide by sigma') relies on it. This line is its own clip (audio/ch05/b03_sigma.wav, timestamps in extras.json); the scene plays it inside b03 when the variance square unfolds into the +-sigma bracket. It is not in storyboard.json: the storyboard owner may want to append it to ch05 b03.",
+      "speed_factor": 0.85
+    },
+    "b08_rows": {
+      "beat": "b08",
+      "text": "Without epsilon, their tiny differences get blown up a thousand times. With it, only about three hundred.",
+      "why": "Review of the ch05 draft (b08, 79 s): the two-row payoff (without eps 1000x, with eps ~300x) landed after the b08 narration ended, leaving ~4.5 s of silence at the key why-epsilon moment. This line is its own clip (audio/ch05/b08_rows.wav, timestamps in extras.json); the scene plays it right after b08 audio and drives row A on its first sentence and row B on its second. Not in storyboard.json: the storyboard owner may want to append it to ch05 b08.",
+      "speed_factor": 1.0
+    }
+  },
+  "b07": {
+    "spoken": "Last detail: epsilon. If all thirty-two values were identical, the variance would be zero, and [you'd](/jˈud/) divide by zero.",
+    "why": "Unstressed you'd (jud) before 'divide' lost its d, and whisper heard 'you divide'. A stressed /jˈud/ is heard as you'd. Tried: /jˈud/ (kept, WER 0), /jˈuəd/ (heard 'you would', rejected)."
+  }
+}
